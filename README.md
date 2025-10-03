@@ -52,7 +52,7 @@ Two-stage batch flow:
        --description "Article IV fiscal extracts 2025"
    ```
    - Produces a JSONL request file plus a manifest (for example `batch_manifest_YYYYMMDD-HHMMSS.json`).
-   - Requires `TOGETHER_API_KEY` in your environment.
+   - Requires `TOGETHER_API_KEY` in your `.env` file.
 2. **Fetch outputs once the Together console shows `COMPLETED`**
    ```bash
    python scripts/fetch_fiscal_batch.py \
@@ -128,4 +128,4 @@ Workflow: run the aggregator for the desired cohort, then add both the the aggre
 ## 6. Repository Notes
 - `.gitignore` excludes `data/`, `results/`, `logs/`, virtualenv folders, and OS cruft. Generated artefacts are not tracked.
 
-Future enhancements could wire API calls for end-to-end automation or add evaluation notebooks, but the current setup keeps the workflow flexible for analyst-driven exploration.
+Future enhancements could wire API calls for end-to-end automation or add evaluation notebooks, but the current setup keeps the workflow flexible for exploration.
