@@ -53,6 +53,13 @@ Two-stage batch flow:
    ```
    - Produces a JSONL request file plus a manifest (for example `batch_manifest_YYYYMMDD-HHMMSS.json`).
    - Requires `TOGETHER_API_KEY` in your `.env` file.
+   - Optional filters: `--start-date YYYY-MM-DD` and `--end-date YYYY-MM-DD` limit which report files are included by their embedded report date (inclusive). Example:
+     ```bash
+     python scripts/upload_fiscal_batch.py \
+         --text-dir data/extracted_text \
+         --start-date 2024-10-01 \
+         --end-date 2025-09-30
+     ```
 2. **Fetch outputs once the Together console shows `COMPLETED`**
    ```bash
    python scripts/fetch_fiscal_batch.py \
@@ -89,21 +96,22 @@ python scripts/rebuild_manifest.py --batch-id <batch_id> \
 # Emerging markets
 python scripts/aggregate_countries.py \
     --income EM \
-    --output results/em_2025.txt \
+    --output data/aggregated/em_2025.txt \
     --title "Emerging Markets 2025"
 
 # Advanced economies
 python scripts/aggregate_countries.py \
     --income AE \
-    --output results/ae_2025.txt \
+    --output data/aggregated/ae_2025.txt \
     --title "Advanced Economies 2025"
 
-# SSA fuel exporters since 2025
+# SSA fuel exporters for 2025
 python scripts/aggregate_countries.py \
     --region SSA \
     --export fuel_exporter \
-    --report-date-after 2025-01-01 \
-    --output results/ssa_fuel_2025.txt \
+    --report-date-after 2024-10-01 \
+    --report-date-before 2025-09-30 \
+    --output data/aggregated/ssa_fuel_2025.txt \
     --title "SSA Fuel Exporters 2025"
 
 # Sanity check only

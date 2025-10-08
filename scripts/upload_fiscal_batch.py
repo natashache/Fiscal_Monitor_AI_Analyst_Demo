@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -23,6 +23,14 @@ SYSTEM_PROMPT = "You are an IMF fiscal analysis assistant who follows instructio
 
 class BatchBuildError(RuntimeError):
     """Raised when building the batch requests fails."""
+
+
+def parse_iso_date(value: str) -> date:
+    """Argparse helper to parse YYYY-MM-DD dates."""
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"Invalid date '{value}'. Use YYYY-MM-DD format.") from exc
 
 
 def generate_requests(
@@ -101,13 +109,32 @@ def create_batch(client: Together, input_file_id: str) -> Dict:
     return batch_job.model_dump()
 
 
-def select_text_files(text_dir: Path, limit: int | None = None) -> List[Path]:
+def select_text_files(
+    text_dir: Path,
+    *,
+    limit: int | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> List[Path]:
     files = sorted(text_dir.glob("*.txt"))
+    filtered: List[Path] = []
+    for path in files:
+        _, report_date_str = parse_filename_metadata(path)
+        try:
+            report_date = datetime.strptime(report_date_str, "%Y-%m-%d").date()
+        except ValueError as exc:  # pragma: no cover - defensive parsing
+            raise BatchBuildError(f"Invalid report date '{report_date_str}' in file {path.name}") from exc
+        if start_date and report_date < start_date:
+            continue
+        if end_date and report_date > end_date:
+            continue
+        filtered.append(path)
+
     if limit is not None:
-        files = files[:limit]
-    if not files:
-        raise BatchBuildError(f"No text files found in {text_dir}")
-    return files
+        filtered = filtered[:limit]
+    if not filtered:
+        raise BatchBuildError(f"No text files found in {text_dir} with the specified filters.")
+    return filtered
 
 
 def build_manifest(
@@ -137,6 +164,8 @@ def build_manifest(
         "requests_file": str(jsonl_path),
         "requests": manifest_rows,
         "description": description,
+        "start_date": args.start_date.isoformat() if args.start_date else None,
+        "end_date": args.end_date.isoformat() if args.end_date else None,
     }
     return manifest
 
@@ -208,6 +237,16 @@ def main() -> None:
         help="Optional limit on number of files to include in the batch (for testing).",
     )
     parser.add_argument(
+        "--start-date",
+        type=parse_iso_date,
+        help="Optional start date (YYYY-MM-DD) to filter reports by report_date (inclusive).",
+    )
+    parser.add_argument(
+        "--end-date",
+        type=parse_iso_date,
+        help="Optional end date (YYYY-MM-DD) to filter reports by report_date (inclusive).",
+    )
+    parser.add_argument(
         "--description",
         type=str,
         help="Optional description to include in the manifest metadata.",
@@ -221,8 +260,23 @@ def main() -> None:
 
     client = Together(api_key=api_key)
 
-    text_files = select_text_files(args.text_dir, limit=args.limit)
+    if args.start_date and args.end_date and args.start_date > args.end_date:
+        raise BatchBuildError("start-date cannot be after end-date.")
+
+    text_files = select_text_files(
+        args.text_dir,
+        limit=args.limit,
+        start_date=args.start_date,
+        end_date=args.end_date,
+    )
     print(f"Found {len(text_files)} text files in {args.text_dir}")
+    if args.start_date or args.end_date:
+        date_range_parts = []
+        if args.start_date:
+            date_range_parts.append(f"start={args.start_date.isoformat()}")
+        if args.end_date:
+            date_range_parts.append(f"end={args.end_date.isoformat()}")
+        print(f"Date filter applied ({', '.join(date_range_parts)})")
 
     flags_lookup = load_country_flags(args.flags_csv)
 

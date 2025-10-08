@@ -13,6 +13,8 @@ ENV/
 /data/
 /results/
 /logs/
+/scripts/chromedriver.exe
+/scripts/chrome_profile/
 
 # Misc
 .DS_Store
