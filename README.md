@@ -96,13 +96,17 @@ python scripts/rebuild_manifest.py --batch-id <batch_id> \
 # Emerging markets
 python scripts/aggregate_countries.py \
     --income EM \
-    --output data/aggregated/em_2025.txt \
+    --report-date-after 2024-10-01 \
+    --report-date-before 2025-09-30 \
+    --output data/aggregated/EM_2025.txt \
     --title "Emerging Markets 2025"
 
 # Advanced economies
 python scripts/aggregate_countries.py \
     --income AE \
-    --output data/aggregated/ae_2025.txt \
+    --report-date-after 2024-10-01 \
+    --report-date-before 2025-09-30 \
+    --output data/aggregated/AE_2025.txt \
     --title "Advanced Economies 2025"
 
 # SSA fuel exporters for 2025
