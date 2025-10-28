@@ -73,8 +73,48 @@ payload = {
     ]
 }
 
-response = requests.post(url, json=payload)
-response_data = response.json()
+# Debug: Check payload size
+print(f"Prompt length: {len(prompt_2):,} characters")
+print(f"Payload size: ~{len(str(payload)):,} bytes")
+
+# Retry logic for handling 504 timeouts
+import time
+max_retries = 3
+retry_delay = 10  # seconds
+
+for attempt in range(max_retries):
+    try:
+        print(f"\nAttempt {attempt + 1}/{max_retries}...")
+        # Increase timeout to 10 minutes
+        response = requests.post(url, json=payload, timeout=600)
+
+        # Debug: Check response before parsing JSON
+        print(f"Response status code: {response.status_code}")
+
+        if response.status_code == 200:
+            response_data = response.json()
+            break
+        elif response.status_code == 504:
+            print(f"Gateway timeout (504). Retrying in {retry_delay} seconds...")
+            if attempt < max_retries - 1:
+                time.sleep(retry_delay)
+                retry_delay *= 2  # Exponential backoff
+            else:
+                print("Max retries reached. The request is too large or network is too slow.")
+                response_data = {"error": "Gateway timeout after retries"}
+        else:
+            print(f"Response content: {response.text[:500]}")
+            response_data = response.json()
+            break
+
+    except requests.exceptions.Timeout:
+        print(f"Request timeout. Retrying in {retry_delay} seconds...")
+        if attempt < max_retries - 1:
+            time.sleep(retry_delay)
+            retry_delay *= 2
+        else:
+            print("Max retries reached.")
+            response_data = {"error": "Request timeout after retries"}
 
 # Extract the generated text
 if "candidates" in response_data and len(response_data["candidates"]) > 0:
