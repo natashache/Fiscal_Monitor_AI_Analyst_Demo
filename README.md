@@ -1,4 +1,6 @@
-﻿# Fiscal Monitor AI Analyst
+﻿# Fiscal Monitor AI Analyst 
+
+**(This is a demo, not for production use.)**
 
 This workspace automates the pipeline for collecting IMF Article IV Staff Reports, extracting fiscal content with an LLM, aggregating it by cohort, and prompting models for analysis.
 
@@ -140,4 +142,4 @@ Workflow: run the aggregator for the desired cohort, then add both the the aggre
 ## 6. Repository Notes
 - `.gitignore` excludes `data/`, `results/`, `logs/`, virtualenv folders, and OS cruft. Generated artefacts are not tracked.
 
-Future enhancements could wire API calls for end-to-end automation or add evaluation notebooks, but the current setup keeps the workflow flexible for exploration.
+

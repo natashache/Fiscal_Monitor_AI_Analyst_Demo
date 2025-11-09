@@ -1,5 +1,5 @@
 ﻿#!/usr/bin/env python3
-"""Component 2: Extract text from Article IV staff report PDFs."""
+"""Extract text from Article IV staff report PDFs."""
 
 import argparse
 import csv

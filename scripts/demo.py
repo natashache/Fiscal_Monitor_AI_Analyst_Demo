@@ -24,7 +24,7 @@ prompt_1 = """You must rely **only** on the supplied fiscal extracts. Do **not**
 - Structure the answer into clearly labelled sections that mirror the requested items.
 - Conclude with a **Source Coverage** section that lists each country extract used and the insight(s) drawn from it.
 
-Now analyze fiscal developments in emerging market countries excluding China over the past 12 months. Focus on:
+Now analyze fiscal developments in this group of countries over the past 12 months. Focus on:
 1. Dominant fiscal policy stance (consolidation, neutral, expansionary) and what's driving it
 2. Common pressures: debt service costs, subsidy spending, social spending demands, revenue challenges
 3. Notable fiscal adjustments or reforms being implemented
